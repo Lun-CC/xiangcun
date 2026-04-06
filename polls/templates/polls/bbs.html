@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>村庄留言板 - {% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}问答平台</title>
+				<link href="/static/css/bootstrap.min.css" rel="stylesheet">
+					<link rel="stylesheet" href="/static/css/all.min.css">
+						<style>
+							:root {
+							--primary-color: #667eea;
+							--secondary-color: #f093fb;
+							--accent-color: #ffd93d;
+							--spring-pink: #ff6b9d;
+							--spring-green: #4ecdc4;
+							--light-color: #f8f9fa;
+							--dark-color: #2d3436;
+							}
+
+							body {
+							font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+							background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 50%, #ffeaa7 100%);
+							color: #2d3436;
+							line-height: 1.6;
+							min-height: 100vh;
+							position: relative;
+							overflow-x: hidden;
+							}
+
+							/* 飘落杏花背景 */
+							.petal-bg {
+							position: fixed;
+							top: 0;
+							left: 0;
+							width: 100%;
+							height: 100%;
+							pointer-events: none;
+							z-index: -1;
+							overflow: hidden;
+							}
+
+							.floating-petal {
+							position: absolute;
+							width: 20px;
+							height: 20px;
+							background: radial-gradient(circle, rgba(255, 248, 220, 0.9), rgba(255, 250, 205, 0.5));
+							border-radius: 50% 0 50% 50%;
+							animation: floatDown linear infinite;
+							opacity: 0.7;
+							box-shadow: 0 0 10px rgba(255, 250, 205, 0.6);
+							}
+
+							@keyframes floatDown {
+							0% {
+							transform: translateY(-100px) rotate(0deg) translateX(0);
+							opacity: 0;
+							}
+							10% {
+							opacity: 0.6;
+							}
+							90% {
+							opacity: 0.6;
+							}
+							100% {
+							transform: translateY(calc(100vh + 100px)) rotate(720deg) translateX(150px);
+							opacity: 0;
+							}
+							}
+
+							.navbar {
+							background: linear-gradient(135deg, #667eea, #764ba2, #f093fb) !important;
+							box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+							backdrop-filter: blur(10px);
+							position: relative;
+							z-index: 10;
+							}
+
+							.navbar-brand {
+							font-weight: 700;
+							font-size: 1.6rem;
+							transition: all 0.3s ease;
+							}
+
+							.navbar-brand:hover {
+							transform: scale(1.05);
+							}
+
+							.nav-link {
+							font-weight: 500;
+							transition: all 0.3s ease;
+							position: relative;
+							}
+
+							.nav-link::after {
+							content: '';
+							position: absolute;
+							bottom: 0;
+							left: 50%;
+							width: 0;
+							height: 2px;
+							background: white;
+							transition: all 0.3s ease;
+							transform: translateX(-50%);
+							}
+
+							.nav-link:hover::after {
+							width: 80%;
+							}
+
+							.card {
+							border: none;
+							border-radius: 15px;
+							box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+							transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+							margin-bottom: 25px;
+							background: rgba(255, 255, 255, 0.95);
+							backdrop-filter: blur(10px);
+							position: relative;
+							z-index: 1;
+							overflow: hidden;
+							}
+
+							.card::before {
+							content: '';
+							position: absolute;
+							top: 0;
+							left: -100%;
+							width: 100%;
+							height: 100%;
+							background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+							transition: left 0.5s;
+							}
+
+							.card:hover::before {
+							left: 100%;
+							}
+
+							.card:hover {
+							transform: translateY(-8px) scale(1.02);
+							box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+							}
+
+							.post-card {
+							border-left: 5px solid var(--primary-color);
+							cursor: pointer;
+							transition: all 0.3s ease;
+							background: linear-gradient(to right, rgba(44, 120, 108, 0.05), white);
+							}
+
+							.post-card:hover {
+							border-left-color: var(--secondary-color);
+							background: linear-gradient(to right, rgba(255, 154, 60, 0.08), white);
+							}
+
+							.post-card a {
+							text-decoration: none;
+							color: inherit;
+							}
+
+							.btn-primary {
+							background: linear-gradient(135deg, var(--primary-color), #3a9a8a);
+							border: none;
+							border-radius: 25px;
+							padding: 10px 25px;
+							font-weight: 600;
+							box-shadow: 0 4px 15px rgba(44, 120, 108, 0.3);
+							transition: all 0.3s ease;
+							position: relative;
+							overflow: hidden;
+							}
+
+							.btn-primary::before {
+							content: '';
+							position: absolute;
+							top: 50%;
+							left: 50%;
+							width: 0;
+							height: 0;
+							border-radius: 50%;
+							background: rgba(255, 255, 255, 0.3);
+							transform: translate(-50%, -50%);
+							transition: width 0.6s, height 0.6s;
+							}
+
+							.btn-primary:hover::before {
+							width: 300px;
+							height: 300px;
+							}
+
+							.btn-primary:hover {
+							transform: translateY(-3px);
+							box-shadow: 0 8px 25px rgba(44, 120, 108, 0.5);
+							}
+
+							.btn-outline-primary {
+							color: var(--primary-color);
+							border: 2px solid var(--primary-color);
+							border-radius: 25px;
+							padding: 10px 25px;
+							font-weight: 600;
+							transition: all 0.3s ease;
+							background: transparent;
+							}
+
+							.btn-outline-primary:hover {
+							background: linear-gradient(135deg, var(--primary-color), #3a9a8a);
+							border-color: var(--primary-color);
+							transform: translateY(-3px);
+							box-shadow: 0 8px 25px rgba(44, 120, 108, 0.4);
+							}
+
+							.welcome-section {
+							background: linear-gradient(135deg, rgba(255, 182, 193, 0.3), rgba(144, 238, 144, 0.3), rgba(255, 218, 185, 0.3));
+							border-radius: 20px;
+							padding: 35px 30px;
+							margin-bottom: 40px;
+							box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+							backdrop-filter: blur(10px);
+							border: 2px solid rgba(255, 255, 255, 0.5);
+							position: relative;
+							overflow: hidden;
+							}
+
+							.welcome-section::before {
+							content: '📝';
+							position: absolute;
+							top: 20px;
+							right: 30px;
+							font-size: 3rem;
+							opacity: 0.3;
+							animation: pulse 2s infinite;
+							}
+
+							@keyframes pulse {
+							0%, 100% {
+							transform: scale(1);
+							opacity: 0.3;
+							}
+							50% {
+							transform: scale(1.2);
+							opacity: 0.5;
+							}
+							}
+
+							.page-title {
+							color: var(--primary-color);
+							font-weight: 700;
+							margin-bottom: 30px;
+							padding-bottom: 15px;
+							border-bottom: 3px solid transparent;
+							border-image: linear-gradient(to right, var(--primary-color), var(--spring-pink)) 1;
+							position: relative;
+							}
+
+							.page-title::after {
+							content: '';
+							position: absolute;
+							bottom: -3px;
+							left: 0;
+							width: 100px;
+							height: 3px;
+							background: linear-gradient(to right, var(--primary-color), var(--spring-pink));
+							}
+
+							.date-text {
+							color: #6c757d;
+							font-size: 0.9rem;
+							}
+
+							.tag {
+							display: inline-block;
+							background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+							padding: 6px 15px;
+							border-radius: 20px;
+							font-size: 0.85rem;
+							margin-right: 8px;
+							margin-bottom: 8px;
+							color: var(--primary-color);
+							font-weight: 500;
+							transition: all 0.3s ease;
+							}
+
+							.tag:hover {
+							transform: translateY(-2px);
+							box-shadow: 0 4px 12px rgba(44, 120, 108, 0.2);
+							}
+
+							.user-info {
+							background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(240, 248, 255, 0.95));
+							border-radius: 15px;
+							padding: 25px;
+							box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+							border: 2px solid rgba(44, 120, 108, 0.1);
+							}
+
+							.post-image {
+							max-width: 100%;
+							max-height: 200px;
+							border-radius: 12px;
+							margin-top: 10px;
+							border: 2px solid #e9ecef;
+							transition: all 0.3s ease;
+							box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+							}
+
+							.post-image:hover {
+							transform: scale(1.02);
+							box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+							}
+
+							.image-preview {
+							position: relative;
+							display: inline-block;
+							}
+
+							.image-preview:hover::after {
+							content: "点击查看大图";
+							position: absolute;
+							bottom: 10px;
+							left: 10px;
+							background-color: rgba(0, 0, 0, 0.7);
+							color: white;
+							padding: 6px 12px;
+							border-radius: 8px;
+							font-size: 0.85rem;
+							}
+
+							footer {
+							background: linear-gradient(135deg, var(--dark-color), #2c3e50);
+							color: white;
+							padding: 40px 0;
+							margin-top: 60px;
+							position: relative;
+							z-index: 1;
+							}
+
+							/* 分页样式 */
+							.pagination {
+							justify-content: center;
+							margin-top: 30px;
+							}
+
+							.page-item .page-link {
+							color: var(--primary-color);
+							border: 2px solid transparent;
+							margin: 0 5px;
+							border-radius: 10px;
+							padding: 10px 18px;
+							font-weight: 600;
+							transition: all 0.3s ease;
+							}
+
+							.page-item.active .page-link {
+							background: linear-gradient(135deg, var(--primary-color), #3a9a8a);
+							color: white;
+							border-color: var(--primary-color);
+							box-shadow: 0 4px 15px rgba(44, 120, 108, 0.3);
+							}
+
+							.page-item.disabled .page-link {
+							color: #6c757d;
+							pointer-events: none;
+							}
+
+							.page-item .page-link:hover {
+							background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+							color: var(--primary-color);
+							border-color: var(--primary-color);
+							transform: translateY(-2px);
+							}
+
+							.post-stats {
+							display: flex;
+							gap: 15px;
+							margin-top: 10px;
+							}
+
+							.post-stat-item {
+							color: #6c757d;
+							font-size: 0.9rem;
+							transition: all 0.3s ease;
+							cursor: pointer;
+							}
+
+							.post-stat-item:hover {
+							color: var(--primary-color);
+							transform: scale(1.1);
+							}
+
+							.post-stat-item i {
+							margin-right: 4px;
+							color: var(--primary-color);
+							}
+
+							.empty-state {
+							text-align: center;
+							padding: 60px 20px;
+							background: rgba(255, 255, 255, 0.95);
+							border-radius: 20px;
+							box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+							backdrop-filter: blur(10px);
+							}
+
+							.empty-state i {
+							font-size: 4rem;
+							background: linear-gradient(135deg, var(--primary-color), var(--spring-pink));
+							-webkit-background-clip: text;
+							-webkit-text-fill-color: transparent;
+							background-clip: text;
+							margin-bottom: 20px;
+							}
+
+							.empty-state h4 {
+							color: var(--primary-color);
+							margin-bottom: 20px;
+							font-weight: 600;
+							}
+
+							/* 卡片标题装饰 */
+							.card-title {
+							color: var(--dark-color);
+							font-weight: 600;
+							transition: all 0.3s ease;
+							position: relative;
+							}
+
+							.card-title:hover {
+							color: var(--primary-color);
+							}
+
+							/* 动画效果 */
+							@keyframes fadeInUp {
+							from {
+							opacity: 0;
+							transform: translateY(30px);
+							}
+							to {
+							opacity: 1;
+							transform: translateY(0);
+							}
+							}
+
+							.card {
+							animation: fadeInUp 0.6s ease-out;
+							}
+
+							.card:nth-child(1) { animation-delay: 0.1s; }
+							.card:nth-child(2) { animation-delay: 0.2s; }
+							.card:nth-child(3) { animation-delay: 0.3s; }
+							.card:nth-child(4) { animation-delay: 0.4s; }
+							.card:nth-child(5) { animation-delay: 0.5s; }
+						</style>
+					</head>
+	<body>
+		<!-- 飘落花瓣背景 -->
+		<div class="petal-bg" id="petalBg"></div>
+
+		<!-- 导航栏 -->
+		<nav class="navbar navbar-expand-lg navbar-dark">
+			<div class="container">
+				<a class="navbar-brand" href="/polls/">
+					<i class="fas fa-tree me-2"></i>{% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}问答平台
+				</a>
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+				<div class="collapse navbar-collapse" id="navbarNav">
+					<ul class="navbar-nav ms-auto">
+						<li class="nav-item">
+							<a class="nav-link" href="/polls/">首页</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link active" href="/polls/bbs/">留言板</a>
+						</li>
+						{% if name %}
+						<li class="nav-item">
+							<a class="nav-link" href="/polls/villagerinfo/{{ id }}/">个人信息</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" href="/polls/logout/">退出</a>
+						</li>
+						{% else %}
+						<li class="nav-item">
+							<a class="nav-link" href="/polls/register/">注册</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" href="/polls/login/">登录</a>
+						</li>
+						{% endif %}
+					</ul>
+				</div>
+			</div>
+		</nav>
+
+		<!-- 主要内容区域 -->
+		<div class="container my-5" style="position: relative; z-index: 1;">
+			<!-- 欢迎区域 -->
+			<div class="welcome-section">
+				<div class="d-flex justify-content-between align-items-center flex-wrap">
+					<div>
+						<h1 class="display-6 fw-bold mb-3">📝 {% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}留言板</h1>
+						<p class="lead mb-0">可以在这里查看大家的留言，分享你的想法</p>
+					</div>
+					{% if name %}
+					<div class="mt-3 mt-md-0">
+						<a href="/polls/postfloor/" class="btn btn-primary">
+							<i class="fas fa-pen me-1"></i>我来说两句
+						</a>
+					</div>
+					{% endif %}
+				</div>
+
+				{% if name %}
+				<div class="user-info mt-4">
+					<div class="row align-items-center">
+						<div class="col-md-6">
+							<h5>
+								欢迎，<a href="/polls/villagerinfo/{{ id }}/" class="text-decoration-none text-primary">{{ name|default:'外乡人'}}</a>！
+							</h5>
+							<p class="mb-1">
+								<i class="fas fa-id-card me-2 text-primary"></i>您的ID：{{ id }}
+							</p>
+							<p class="mb-0">
+								<i class="fas fa-map-marker-alt me-2 text-primary"></i>所属村庄ID：{{ belong }}
+							</p>
+						</div>
+						<div class="col-md-6 text-md-end mt-3 mt-md-0">
+							<span class="tag">
+								<i class="far fa-comment me-1"></i>今日留言：{{ today_posts|default:0 }}
+							</span>
+							<span class="tag">
+								<i class="far fa-star me-1"></i>我的留言：{{ my_posts|default:0 }}
+							</span>
+						</div>
+					</div>
+				</div>
+				{% else %}
+				<div class="mt-4">
+					<p class="mb-0">
+						请<a href="/polls/register/" class="text-primary text-decoration-none">注册</a>或<a href="/polls/login/" class="text-primary text-decoration-none">登录</a>后参与留言
+					</p>
+				</div>
+				{% endif %}
+			</div>
+
+			<!-- 留言列表区域 -->
+			{% if name %}
+			<div class="row">
+				<div class="col-12">
+					<div class="d-flex justify-content-between align-items-center mb-4">
+						<h2 class="page-title mb-0">
+							<i class="fas fa-comments me-2"></i>最新留言
+						</h2>
+						<span class="text-muted">共 {{ total_posts|default:postfloors|length }} 条留言</span>
+					</div>
+
+					{% if postfloors %}
+					{% for postfloor in postfloors %}
+					<div class="card post-card">
+						<a href="/polls/postfloor/{{ postfloor.id }}/" class="text-decoration-none">
+							<div class="card-body">
+								<h4 class="card-title mb-3">{{ postfloor.title }}</h4>
+								<p class="card-text">{{ postfloor.Floor_text }}</p>
+
+								<!-- 图片显示 -->
+								{% if postfloor.co_slot != "0" and postfloor.co_slot %}
+								<div class="image-preview">
+									<a href="data:image/png;base64,{{ postfloor.co_slot }}" target="_blank">
+										<img src="data:image/png;base64,{{ postfloor.co_slot }}" alt="留言图片" class="post-image">
+                                    </a>
+								</div>
+								{% endif %}
+
+								<!-- 留言信息 -->
+								<div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+									<div>
+										<span class="tag">
+											<i class="fas fa-user me-1"></i>{{ postfloor.post_villager.name }}
+										</span>
+										<span class="date-text">
+											<i class="far fa-clock me-1"></i>{{ postfloor.pub_date }}
+										</span>
+									</div>
+
+									<!-- 留言统计（可扩展） -->
+									<div class="post-stats">
+										<span class="post-stat-item" style="cursor:pointer;" onclick="likePost({{ postfloor.id }}); event.stopPropagation(); return false;">
+											<i class="far fa-heart text-danger"></i>
+											<span id="like-count-{{ postfloor.id }}">{{ postfloor.like_count|default:0 }}</span>
+										</span>
+										<span class="post-stat-item">
+											<i class="far fa-comment"></i> {{ postfloor.replies|default:0 }}
+										</span>
+									</div>
+								</div>
+							</div>
+						</a>
+					</div>
+					{% endfor %}
+
+					<!-- 分页功能 -->
+					{% if total_pages > 1 %}
+					<nav aria-label="留言分页">
+						<ul class="pagination">
+							<!-- 上一页 -->
+							{% if current_page > 1 %}
+							<li class="page-item">
+								<a class="page-link" href="?page={{ current_page|add:'-1' }}" aria-label="上一页">
+									<i class="fas fa-chevron-left"></i>
+								</a>
+							</li>
+							{% else %}
+							<li class="page-item disabled">
+								<span class="page-link">
+									<i class="fas fa-chevron-left"></i>
+								</span>
+							</li>
+							{% endif %}
+
+							<!-- 页码 -->
+							{% for page_num in page_range %}
+							{% if page_num == current_page %}
+							<li class="page-item active">
+								<span class="page-link">{{ page_num }}</span>
+							</li>
+							{% else %}
+							<li class="page-item">
+								<a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+							</li>
+							{% endif %}
+							{% endfor %}
+
+							<!-- 下一页 -->
+							{% if current_page < total_pages %}
+                            <li class="page-item">
+								<a class="page-link" href="?page={{ current_page|add:'1' }}" aria-label="下一页">
+									<i class="fas fa-chevron-right"></i>
+								</a>
+							</li>
+							{% else %}
+							<li class="page-item disabled">
+								<span class="page-link">
+									<i class="fas fa-chevron-right"></i>
+								</span>
+							</li>
+							{% endif %}
+						</ul>
+					</nav>
+					{% endif %}
+
+					{% else %}
+					<div class="empty-state">
+						<i class="far fa-comment-dots"></i>
+						<h4>还没有留言</h4>
+						<p class="text-muted mb-4">成为第一个留言的人吧！</p>
+						<a href="/polls/postfloor/" class="btn btn-primary">
+							<i class="fas fa-pen me-1"></i>我来说两句
+						</a>
+					</div>
+					{% endif %}
+
+					<div class="text-center text-muted mt-4">
+						<p>
+							<i class="far fa-smile me-1"></i>没有更多留言啦
+						</p>
+					</div>
+				</div>
+			</div>
+			{% endif %}
+		</div>
+
+		<!-- 页脚 -->
+		<footer>
+			<div class="container text-center">
+				<p class="mb-2">&copy; 2024 乡村问答平台 - 连接乡村，分享知识</p>
+				<p class="mb-0">🌸 让每个问题都能找到答案 🌸</p>
+			</div>
+		</footer>
+
+		<script src="/static/js/bootstrap.bundle.min.js"></script>
+
+		<!-- 飘落花瓣动画脚本 -->
+		<script>
+			// 创建飘落杏花动画
+			function createPetals() {
+			const petalBg = document.getElementById('petalBg');
+			if (!petalBg) return;
+
+			const petalCount = 25;
+
+			for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'floating-petal';
+                
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 6 + 8) + 's';
+                
+                if (i < 10) {
+                    petal.style.animationDelay = (Math.random() * 3) + 's';
+                } else {
+                    petal.style.animationDelay = (Math.random() * 8) + 's';
+                }
+                petal.style.width = (Math.random() * 15 + 10) + 'px';
+                petal.style.height = petal.style.width;
+                
+                petalBg.appendChild(petal);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', createPetals);
+        
+        // 图片预览提示
+        document.querySelectorAll('.image-preview').forEach(preview => {
+            preview.addEventListener('mouseenter', function() {
+                // 可添加预览动画
+            });
+        });
+		
+		function likePost(postId) {
+			fetch("/polls/like_post/", {
+				method: "POST",
+				headers: {
+					"X-CSRFToken": "{{ csrf_token }}",
+					"Content-Type": "application/x-www-form-urlencoded"
+				},
+				body: "post_id=" + postId
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.msg) {
+					alert(data.msg);
+				}
+				document.getElementById("like-count-" + postId).innerText = data.like_count;
+			});
+		}
+		</script>
+	</body>
+</html>

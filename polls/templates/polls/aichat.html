@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+		AI智能问答 - {% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}问答平台</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #00b894;
+            --secondary-color: #00cec9;
+            --accent-color: #55efc4;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3436;
+            --ai-primary: #6c5ce7;
+            --ai-secondary: #a29bfe;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #81ecec 0%, #74b9ff 50%, #a29bfe 100%);
+            color: #2d3436;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 飘落杏花背景 */
+        .petal-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255, 248, 220, 0.9), rgba(255, 250, 205, 0.5));
+            border-radius: 50% 0 50% 50%;
+            animation: floatDown linear infinite;
+            opacity: 0.6;
+            box-shadow: 0 0 10px rgba(255, 250, 205, 0.6);
+        }
+        
+        @keyframes floatDown {
+            0% {
+                transform: translateY(-100px) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(calc(100vh + 100px)) rotate(720deg) translateX(150px);
+                opacity: 0;
+            }
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #00b894, #00cec9, #55efc4) !important;
+            box-shadow: 0 4px 20px rgba(0, 184, 148, 0.4);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.15);
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 184, 148, 0.25);
+        }
+        
+        .ai-card {
+            border-left: 5px solid #6c5ce7;
+            background: linear-gradient(to right, rgba(108, 92, 231, 0.08), white);
+        }
+        
+        .user-card {
+            border-left: 5px solid #00b894;
+            background: linear-gradient(to right, rgba(0, 184, 148, 0.08), white);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894, #00cec9, #55efc4);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            color: white !important;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.6);
+        }
+        
+        .btn-ai {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #fd79a8);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            color: white !important;
+        }
+        
+        .btn-ai::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-ai:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-ai:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.6);
+            color: white !important;
+        }
+        
+        .page-title {
+            background: linear-gradient(135deg, #00b894, #00cec9, #55efc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid rgba(0, 184, 148, 0.2);
+            font-size: 2rem;
+        }
+        
+        .ai-title {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #fd79a8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid rgba(108, 92, 231, 0.2);
+            font-size: 2rem;
+        }
+        
+        .chat-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 184, 148, 0.15);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 400px;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .user-avatar {
+            background: linear-gradient(135deg, var(--secondary-color), #ffc107);
+            color: white;
+        }
+        
+        .ai-avatar {
+            background: linear-gradient(135deg, var(--ai-primary), var(--ai-secondary));
+            color: white;
+        }
+        
+        .message-content {
+            flex: 1;
+        }
+        
+        .message-bubble {
+            background-color: #f8f9fa;
+            border-radius: 18px;
+            padding: 12px 16px;
+            display: inline-block;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .user-bubble {
+            background: linear-gradient(135deg, var(--secondary-color), #ffc107);
+            color: white;
+        }
+        
+        .ai-bubble {
+            background: linear-gradient(135deg, var(--ai-primary), var(--ai-secondary));
+            color: white;
+        }
+        
+        .message-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 4px;
+            margin-left: 8px;
+        }
+        
+        .chat-input-area {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .form-control {
+            border-radius: 20px;
+            padding: 12px 20px;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--ai-primary);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .toolbar-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        
+        .toolbar-btn:hover {
+            background-color: #e9ecef;
+            color: var(--ai-primary);
+        }
+        
+        .emoji-picker {
+            position: absolute;
+            bottom: 80px;
+            right: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 10px;
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .emoji-picker.show {
+            display: flex;
+        }
+        
+        .emoji-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .emoji-btn:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .char-count {
+            text-align: right;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .welcome-section {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .user-info {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tag {
+            display: inline-block;
+            background-color: #e9ecef;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 40px;
+            height: 40px;
+            background-color: var(--ai-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border: none;
+            z-index: 999;
+        }
+        
+        .back-to-top.show {
+            opacity: 1;
+        }
+        
+        .back-to-top:hover {
+            background-color: #5a32a3;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            padding: 12px 16px;
+            background-color: #f8f9fa;
+            border-radius: 18px;
+            width: fit-content;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #6c757d;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .suggestion-chip {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .suggestion-chip:hover {
+            background-color: var(--ai-primary);
+            color: white;
+            border-color: var(--ai-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 飘落杏花背景 -->
+    <div class="petal-bg" id="petalBg"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/polls/">
+                <i class="fas fa-tree me-2"></i>{% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}问答平台
+			</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/polls">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/polls/bbs">留言板</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/polls/aichat">AI助手</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/polls/villagerinfo/{{ user.id }}">个人信息</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/polls/logout">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- 欢迎区域 -->
+                <div class="welcome-section">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h1 class="display-6 fw-bold mb-3">AI智能助手</h1>
+                            <p class="lead mb-0">有任何问题都可以问我，我会尽力帮你解答</p>
+                        </div>
+                    </div>
+                    
+                    {% if user %}
+                    <div class="user-info mt-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-12">
+                                <h5>欢迎，<span class="text-primary">{{ user.name }}</span>！</h5>
+                                <p class="mb-0"><i class="fas fa-robot me-2 text-primary"></i>我是你的专属AI助手，有什么可以帮助你的吗？</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- AI聊天区域 - 完全保留原功能 -->
+                <div class="chat-container">
+                    <h3 class="ai-title">
+                        <i class="fas fa-robot me-2"></i>与AI对话
+                    </h3>
+                    
+                    <!-- 聊天消息显示区域 -->
+                    <div class="chat-messages" id="chatMessages">
+                        {% if response111 %}
+                        <!-- 用户消息 -->
+                        <div class="message">
+                            <div class="message-avatar user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-bubble user-bubble">
+                                    {{ request.POST.user_input }}
+                                </div>
+                                <div class="message-time">
+                                    <i class="far fa-clock me-1"></i>刚刚
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- AI回复 -->
+                        <div class="message">
+                            <div class="message-avatar ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-bubble ai-bubble">
+                                    {{ response111 }}
+                                </div>
+                                <div class="message-time">
+                                    <i class="far fa-clock me-1"></i>刚刚
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- 欢迎消息 -->
+                        <div class="message">
+                            <div class="message-avatar ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-bubble ai-bubble">
+                                    你好！我是AI助手，有什么可以帮助你的吗？
+                                </div>
+                                <div class="message-time">
+                                    <i class="far fa-clock me-1"></i>现在在线
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 建议问题 -->
+                        <div class="suggestion-chips">
+                            <span class="suggestion-chip" onclick="setSuggestion('什么是乡村振兴？')">什么是乡村振兴？</span>
+                            <span class="suggestion-chip" onclick="setSuggestion('如何种植水稻？')">如何种植水稻？</span>
+                            <span class="suggestion-chip" onclick="setSuggestion('农村合作社怎么成立？')">农村合作社怎么成立？</span>
+                            <span class="suggestion-chip" onclick="setSuggestion('今天的天气怎么样？')">今天的天气怎么样？</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- 输入表单 - 完全保留原有表单元素 -->
+                    <form method="post" action="#" class="chat-input-area">
+                        {% csrf_token %}
+                        
+                        <div class="position-relative">
+                            <div class="toolbar">
+                                <button type="button" class="toolbar-btn" id="emoji-toggle">
+                                    <i class="far fa-smile"></i> 表情
+                                </button>
+                                <button type="button" class="toolbar-btn" id="clear-btn">
+                                    <i class="fas fa-eraser"></i> 清空
+                                </button>
+                            </div>
+                            
+                            <div class="emoji-picker" id="emoji-picker">
+                                <!-- 常用表情 -->
+                                <button type="button" class="emoji-btn" data-emoji="😀">😀</button>
+                                <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+                                <button type="button" class="emoji-btn" data-emoji="😊">😊</button>
+                                <button type="button" class="emoji-btn" data-emoji="😍">😍</button>
+                                <button type="button" class="emoji-btn" data-emoji="👍">👍</button>
+                                <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+                                <button type="button" class="emoji-btn" data-emoji="🙏">🙏</button>
+                                <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+                                <button type="button" class="emoji-btn" data-emoji="🤔">🤔</button>
+                                <button type="button" class="emoji-btn" data-emoji="😮">😮</button>
+                            </div>
+                            
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="user_input" name="user_input" 
+                                       placeholder="输入你的问题..." value="{{ request.POST.user_input }}" required>
+                                <button class="btn btn-ai" type="submit">
+                                    <i class="fas fa-paper-plane me-1"></i>发送
+                                </button>
+                            </div>
+                            <div class="char-count" id="input-count">0/200</div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 使用提示 -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-info-circle me-2" style="color: var(--ai-primary);"></i>使用提示</h5>
+                        <ul class="mb-0">
+                            <li>可以询问任何关于农业、乡村、生活的问题</li>
+                            <li>AI助手会尽力为你提供有用的信息</li>
+                            <li>支持表情输入，让对话更生动</li>
+                            <li>点击建议问题快速开始对话</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="back-to-top" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container text-center">
+            <p>&copy; 2023 乡村问答平台 - 连接乡村，分享知识</p>
+            <p class="mb-0">让每个问题都能找到答案</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 字符计数功能
+        const userInput = document.getElementById('user_input');
+        const inputCount = document.getElementById('input-count');
+        
+        if (userInput && inputCount) {
+            userInput.addEventListener('input', function() {
+                const count = this.value.length;
+                inputCount.textContent = `${count}/200`;
+            });
+            
+            // 初始化计数
+            if (userInput.value) {
+                inputCount.textContent = `${userInput.value.length}/200`;
+            }
+        }
+        
+        // 表情选择器功能
+        const emojiToggle = document.getElementById('emoji-toggle');
+        const emojiPicker = document.getElementById('emoji-picker');
+        
+        if (emojiToggle && emojiPicker) {
+            emojiToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                emojiPicker.classList.toggle('show');
+            });
+            
+            // 点击表情按钮插入表情
+            document.querySelectorAll('.emoji-btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const emoji = this.getAttribute('data-emoji');
+                    insertAtCursor(userInput, emoji);
+                    emojiPicker.classList.remove('show');
+                });
+            });
+            
+            // 点击页面其他地方关闭表情选择器
+            document.addEventListener('click', function(e) {
+                if (!emojiToggle.contains(e.target) && !emojiPicker.contains(e.target)) {
+                    emojiPicker.classList.remove('show');
+                }
+            });
+        }
+        
+        // 清空按钮
+        const clearBtn = document.getElementById('clear-btn');
+        if (clearBtn && userInput) {
+            clearBtn.addEventListener('click', function() {
+                userInput.value = '';
+                userInput.focus();
+                if (inputCount) {
+                    inputCount.textContent = '0/200';
+                }
+            });
+        }
+        
+        // 在光标位置插入文本的函数
+        function insertAtCursor(inputElement, text) {
+            if (!inputElement) return;
+            
+            const startPos = inputElement.selectionStart;
+            const endPos = inputElement.selectionEnd;
+            const before = inputElement.value.substring(0, startPos);
+            const after = inputElement.value.substring(endPos, inputElement.value.length);
+            
+            inputElement.value = before + text + after;
+            inputElement.selectionStart = startPos + text.length;
+            inputElement.selectionEnd = startPos + text.length;
+            inputElement.focus();
+            
+            // 更新字符计数
+            if (inputCount) {
+                const count = inputElement.value.length;
+                inputCount.textContent = `${count}/200`;
+            }
+        }
+        
+        // 建议问题点击填充
+        function setSuggestion(text) {
+            if (userInput) {
+                userInput.value = text;
+                userInput.focus();
+                if (inputCount) {
+                    inputCount.textContent = `${text.length}/200`;
+                }
+            }
+        }
+        
+        // 自动滚动到底部
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // 页面加载完成后滚动到底部
+        window.addEventListener('load', scrollToBottom);
+        
+        // 返回顶部功能
+        const backToTop = document.getElementById('back-to-top');
+        
+        if (backToTop) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTop.classList.add('show');
+                } else {
+                    backToTop.classList.remove('show');
+                }
+            });
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+        
+        // 创建飘落杏花动画
+        function createPetals() {
+            const petalBg = document.getElementById('petalBg');
+            if (!petalBg) return;
+            
+            const petalCount = 25;
+            
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'floating-petal';
+                
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 6 + 8) + 's';
+                
+                if (i < 10) {
+                    petal.style.animationDelay = (Math.random() * 3) + 's';
+                } else {
+                    petal.style.animationDelay = (Math.random() * 8) + 's';
+                }
+                petal.style.width = (Math.random() * 15 + 10) + 'px';
+                petal.style.height = petal.style.width;
+                
+                petalBg.appendChild(petal);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', createPetals);
+    </script>
+</body>
+</html>

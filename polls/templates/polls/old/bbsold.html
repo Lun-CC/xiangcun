@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>主页</title>
+  </head>
+  <body>
+      <p>wellcome，<a href="villagerinfo/{{ id }}">{{ name|default:'外乡人'}}！</a></p>
+      <p>欢迎来到村庄留言板！</p>
+      <p>可以在这里查看大家的留言。</p>
+      {% if name == '' %}
+      <a href="register">注册</a>
+      <a href="login">登录</a>
+      {% else %}
+      <p>您的ID是：{{ id }}</p>
+      <p>您所属的村庄ID是：{{ belong }}</p>
+      <a href="logout">登出</a>
+      <a href="./postfloor">我来说两句</a>
+      <hr>
+      <p>{% for postfloor in postfloors %}
+        <a href="./postfloor/{{ postfloor.id }}">
+          <div>
+        <h3>{{ postfloor.title }}</h3>
+        <h5>{{ postfloor.Floor_text }}</h5>
+        {% if postfloor.co_slot != "0" %}
+          <br>
+          <a href="data:image/png;base64,{{ postfloor.co_slot }}">
+        <img src="data:image/png;base64,{{ postfloor.co_slot }}" alt="图片" height="177">
+  </a>
+      {% endif %}
+        <h6>{{ postfloor.post_villager.name }}发布于：{{ postfloor.pub_date }}</h6>
+        </div>
+        <hr>
+        </a>
+      </p>
+       {% endfor %}
+        {% endif %}
+    <p>没有更多信息啦</p>
+  </body>
+</html>

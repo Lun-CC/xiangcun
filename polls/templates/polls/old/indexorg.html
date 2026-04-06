@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>主页</title>
+  </head>
+  <body>
+      <p>wellcome，<a href="villagerinfo/{{ id }}">{{ name|default:'外乡人'}}！</a></p>
+      <p>欢迎来到我的网站！</p>
+      {% if name == '' %}
+      <a href="register">注册</a>
+      <a href="login">登录</a>
+      {% else %}
+      <p>您的ID是：{{ id }}</p>
+      <p>您所属的村庄ID是：{{ belong }}</p>
+      <a href="logout">登出</a>
+      <a href="postquestion">我有问题</a>
+      <hr>
+      <p>{% for que in que %}
+        <a href="detail/{{ que.id }}">
+          <div>
+        <h3>{{ que.question_title }}</h3>
+        <h5>{{ que.question_text }}</h5>
+        <h6>{{que.pro_villager}}发布于：{{ que.pub_date }}</h6>
+        </div>
+        <hr>
+        </a>
+      </p>
+       {% endfor %}
+        {% endif %}
+    <p>这里是我的网站的首页。</p>
+  </body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提问 - {% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}问答平台</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/emojionearea.min.css">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #fd79a8;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3436;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 50%, #fad0c4 100%);
+            color: #2d3436;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 飘落杏花背景 */
+        .petal-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255, 248, 220, 0.9), rgba(255, 250, 205, 0.5));
+            border-radius: 50% 0 50% 50%;
+            animation: floatDown linear infinite;
+            opacity: 0.6;
+            box-shadow: 0 0 10px rgba(255, 250, 205, 0.6);
+        }
+        
+        @keyframes floatDown {
+            0% {
+                transform: translateY(-100px) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(calc(100vh + 100px)) rotate(720deg) translateX(150px);
+                opacity: 0;
+            }
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #fd79a8) !important;
+            box-shadow: 0 4px 20px rgba(108, 92, 231, 0.4);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.15);
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(108, 92, 231, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #fd79a8);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            color: white !important;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.6);
+        }
+        
+        .btn-outline-primary {
+            color: #6c5ce7;
+            border: 2px solid #6c5ce7;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #fd79a8);
+            border-color: #6c5ce7;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
+            color: white !important;
+        }
+        
+        .page-title {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #fd79a8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid rgba(108, 92, 231, 0.2);
+            font-size: 2rem;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-control:focus {
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 0.25rem rgba(108, 92, 231, 0.2);
+            background: white;
+        }
+        
+        .question-form {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #6c5ce7;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+        
+        .emoji-picker {
+            position: absolute;
+            bottom: 50px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 10px;
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .emoji-picker.show {
+            display: flex;
+        }
+        
+        .emoji-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .emoji-btn:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .toolbar-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        
+        .toolbar-btn:hover {
+            background-color: #e9ecef;
+            color: var(--primary-color);
+        }
+        
+        .char-count {
+            text-align: right;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .form-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .form-header i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+        
+        .form-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- 飘落花瓣背景 -->
+    <div class="petal-bg" id="petalBg"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/polls/">
+                <i class="fas fa-tree me-2"></i>{% if name %}{{ user_county.name }}{{ user_village.village_name }}{% else %}乡村{% endif %}问答平台
+			</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/polls">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="postquestion">提问</a>
+                    </li>
+                    <li class="nav-item">
+						<a class="nav-link" href="/polls/villagerinfo/{{ id }}">个人信息</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="logout">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="question-form">
+                    <div class="form-header">
+                        <i class="fas fa-question-circle"></i>
+                        <h2>提出您的问题</h2>
+                    </div>
+                    
+                    <form method="post" action="#">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="title" class="form-label">问题标题</label>
+                            <input type="text" class="form-control" id="title" name="title" placeholder="请简要描述您的问题" required>
+                            <div class="char-count" id="title-count">0/50</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="text" class="form-label">问题详情</label>
+                            <div class="toolbar">
+                                <button type="button" class="toolbar-btn" id="emoji-toggle">
+                                    <i class="far fa-smile"></i> 表情
+                                </button>
+                                <button type="button" class="toolbar-btn" id="bold-btn">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="toolbar-btn" id="italic-btn">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="emoji-picker" id="emoji-picker">
+                                <!-- 常用表情 -->
+                                <button type="button" class="emoji-btn" data-emoji="😀">😀</button>
+                                <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+                                <button type="button" class="emoji-btn" data-emoji="😊">😊</button>
+                                <button type="button" class="emoji-btn" data-emoji="😍">😍</button>
+                                <button type="button" class="emoji-btn" data-emoji="👍">👍</button>
+                                <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+                                <button type="button" class="emoji-btn" data-emoji="🙏">🙏</button>
+                                <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+                                <button type="button" class="emoji-btn" data-emoji="😎">😎</button>
+                                <button type="button" class="emoji-btn" data-emoji="🤔">🤔</button>
+                                <button type="button" class="emoji-btn" data-emoji="😮">😮</button>
+                                <button type="button" class="emoji-btn" data-emoji="😢">😢</button>
+                                <button type="button" class="emoji-btn" data-emoji="😡">😡</button>
+                                <button type="button" class="emoji-btn" data-emoji="🥰">🥰</button>
+                                <button type="button" class="emoji-btn" data-emoji="🤗">🤗</button>
+                            </div>
+                            
+                            <textarea class="form-control" id="text" name="text" rows="8" placeholder="请详细描述您的问题，以便获得更好的回答..." required></textarea>
+                            <div class="char-count" id="text-count">0/1000</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/polls/" class="btn btn-outline-primary me-md-2">取消</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i>发布问题
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-lightbulb me-2"></i>提问提示</h5>
+                        <ul class="mb-0">
+                            <li>问题标题要简洁明了，能够准确概括问题内容</li>
+                            <li>问题描述要详细具体，包含必要的背景信息</li>
+                            <li>一个问题只包含一个核心问题，避免多个问题混合</li>
+                            <li>使用表情符号可以让问题更加生动有趣</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container text-center">
+            <p>&copy; 2023 乡村问答平台 - 连接乡村，分享知识</p>
+            <p class="mb-0">让每个问题都能找到答案</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 字符计数功能
+        document.getElementById('title').addEventListener('input', function() {
+            const count = this.value.length;
+            document.getElementById('title-count').textContent = `${count}/50`;
+        });
+        
+        document.getElementById('text').addEventListener('input', function() {
+            const count = this.value.length;
+            document.getElementById('text-count').textContent = `${count}/1000`;
+        });
+        
+        // 表情选择器功能
+        const emojiToggle = document.getElementById('emoji-toggle');
+        const emojiPicker = document.getElementById('emoji-picker');
+        const textArea = document.getElementById('text');
+        
+        emojiToggle.addEventListener('click', function() {
+            emojiPicker.classList.toggle('show');
+        });
+        
+        // 点击表情按钮插入表情
+        document.querySelectorAll('.emoji-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const emoji = this.getAttribute('data-emoji');
+                insertAtCursor(textArea, emoji);
+                emojiPicker.classList.remove('show');
+            });
+        });
+        
+        // 点击页面其他地方关闭表情选择器
+        document.addEventListener('click', function(e) {
+            if (!emojiToggle.contains(e.target) && !emojiPicker.contains(e.target)) {
+                emojiPicker.classList.remove('show');
+            }
+        });
+        
+        // 在光标位置插入文本的函数
+        function insertAtCursor(textArea, text) {
+            const startPos = textArea.selectionStart;
+            const endPos = textArea.selectionEnd;
+            const before = textArea.value.substring(0, startPos);
+            const after = textArea.value.substring(endPos, textArea.value.length);
+            
+            textArea.value = before + text + after;
+            textArea.selectionStart = startPos + text.length;
+            textArea.selectionEnd = startPos + text.length;
+            textArea.focus();
+        }
+        
+        // 简单的文本格式化功能
+        document.getElementById('bold-btn').addEventListener('click', function() {
+            insertAtCursor(textArea, '**粗体文本**');
+        });
+        
+        document.getElementById('italic-btn').addEventListener('click', function() {
+            insertAtCursor(textArea, '*斜体文本*');
+        });
+        
+        // 创建飘落杏花动画
+        function createPetals() {
+            const petalBg = document.getElementById('petalBg');
+            if (!petalBg) return;
+            
+            const petalCount = 25;
+            
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'floating-petal';
+                
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 6 + 8) + 's';
+                
+                if (i < 10) {
+                    petal.style.animationDelay = (Math.random() * 3) + 's';
+                } else {
+                    petal.style.animationDelay = (Math.random() * 8) + 's';
+                }
+                petal.style.width = (Math.random() * 15 + 10) + 'px';
+                petal.style.height = petal.style.width;
+                
+                petalBg.appendChild(petal);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', createPetals);
+    </script>
+</body>
+</html>

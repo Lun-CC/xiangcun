@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+</head>
+<body>
+    <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+        <label for="username">手机号:</label>
+        <input type="text" id="username" name="username" required>
+        <br>
+                <label for="name">姓名:</label>
+        <input type="text" id="name" name="name" required>
+        <br>
+        <label for="password_1">密码:</label>
+        <input type="password" id="password_1" name="password_1" required>
+        <br>
+        <label for="password_2">确认密码:</label>
+        <input type="password" id="password_2" name="password_2" required>
+        <br>
+                <label for="belong">所属村庄:</label>
+        <select id="belong" name="belong" required>
+                {% for id, village_name in village %}
+                        <option value="{{ id }}">{{ village_name }}</option>
+                {% endfor %}
+        </select>
+        <br>
+                <label for="occupation">职位:</label>
+        <input type="text" id="occupation" name="occupation" required>
+        <br>
+                <label for="age">年龄:</label>
+        <input type="text" id="age" name="age" required>
+        <br>
+        <input type="submit" value="注册">
+    </form>
+</body>
+</html>

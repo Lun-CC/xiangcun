@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>{{postfloor.question_title}}</title>
+  </head>
+  <body>
+    <h1>{{ postfloor.title }}</h1>
+    <p>{{ postfloor.Floor_text }}</p>
+    {% if postfloor.co_slot != "0" %}
+          <br>
+          <a href="data:image/png;base64,{{ postfloor.co_slot }}">
+        <img src="data:image/png;base64,{{ postfloor.co_slot }}" alt="图片" height="177">
+  </a>
+      {% endif %}
+  <h5>{{ postfloor.pub_date }}发布</h5>
+    <hr>
+    <form action="#" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+        <label for="reply">我来回复两句：</label><br>
+        <input type="text" id="text111" name="text111" required><br>
+         <p><input type="file" id="pic111" name="pic111"></p>
+      <input type="submit" value="确认回复">
+    </form>
+    <hr>
+
+    {% for reply in replyfloors %}
+      <div>
+        <h3>{{ reply.Reply_text }}</h3>
+  
+        {% if reply.co_slot != "0" %}
+              <br>
+              <a href="data:image/png;base64,{{ reply.co_slot }}">
+            <img src="data:image/png;base64,{{ reply.co_slot }}" alt="图片" height="177">
+      </a>
+          {% endif %}
+        <h5>由
+                {{ reply.reply_villager.name }}
+          于{{ reply.pub_date }}发布</h5>
+        <hr>
+      </div>
+      <hr>
+    {% endfor %}
+
+  </body>

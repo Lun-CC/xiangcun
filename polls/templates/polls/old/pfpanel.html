@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+</head>
+<body>
+    <form method="post" action="#" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="text" id="title" name="title" required>
+        <br>
+                <input type="text" id="text111" name="text111" required>
+            <p><input type="file" id="pic1112" name="pic1112"></p>
+            
+        <br>
+        <input type="submit" value="发布你的帖子">
+    </form>
+</body>
+</html>

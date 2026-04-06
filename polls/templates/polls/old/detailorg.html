@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>{{question.question_title}}</title>
+  </head>
+  <body>
+    <h1>{{ question.question_title }}</h1>
+    <p>{{ question.question_text }}</p>
+  <h5>{{ question.pub_date }}发布</h5>
+    <hr>
+    {% for ans in answer %}
+      <div>
+        <h3>{{ ans.Answer_text }}</h3>
+        
+        <h5>由{% for i in offlist %}
+            {% if i.id == ans.ans_villageroff_id %}
+                {{ i.name }}
+            {% endif %}
+          于{{ ans.pub_date }}发布</h5>
+          {% endfor %}
+        <hr>
+      </div>
+      <hr>
+    {% endfor %}
+    {%if whetherOF%}
+    <form action="#" method="post">
+        {% csrf_token %}
+        <label for="answer">我来回答：</label><br>
+        <input type="text" id="answer" name="answer" required><br>
+      <input type="submit" value="发布我的回答">
+    </form>
+
+
+    {% endif %}
+  </body>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 乡村问答平台</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #f093fb;
+            --accent-color: #ffd93d;
+            --spring-pink: #ff6b9d;
+            --spring-green: #4ecdc4;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3436;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #ffd93d 75%, #ff6b9d 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d3436;
+            line-height: 1.6;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 飘落杏花背景 */
+        .petal-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255, 248, 220, 0.9), rgba(255, 250, 205, 0.5));
+            border-radius: 50% 0 50% 50%;
+            animation: floatDown linear infinite;
+            opacity: 0.7;
+            box-shadow: 0 0 10px rgba(255, 250, 205, 0.6);
+        }
+        
+        @keyframes floatDown {
+            0% {
+                transform: translateY(-100px) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(calc(100vh + 100px)) rotate(720deg) translateX(150px);
+                opacity: 0;
+            }
+        }
+        
+        .login-container {
+            max-width: 480px;
+            width: 100%;
+            padding: 55px 45px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            box-shadow: 
+                0 8px 32px 0 rgba(31, 38, 135, 0.37),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 1;
+            animation: slideIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            overflow: hidden;
+        }
+        
+        /* 玻璃拟态光晕效果 */
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .login-title {
+            color: white;
+            font-weight: 800;
+            margin-bottom: 12px;
+            font-size: 2.3rem;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(255, 255, 255, 0.3);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.5), 0 0 60px rgba(255, 255, 255, 0.3);
+            }
+        }
+        
+        .login-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.05rem;
+            font-weight: 500;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-control {
+            border-radius: 15px;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 22px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.95);
+            font-size: 1rem;
+            color: #2d3436;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-control::placeholder {
+            color: #a0a0a0;
+            font-weight: 400;
+        }
+        
+        .form-control:focus {
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 
+                0 0 0 4px rgba(255, 255, 255, 0.2),
+                0 8px 25px rgba(102, 126, 234, 0.3);
+            background: white;
+            transform: translateY(-3px) scale(1.02);
+            outline: none;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #495057;
+            font-size: 0.95rem;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            z-index: 5;
+            font-size: 1.1rem;
+        }
+        
+        .input-group .form-control {
+            padding-left: 50px;
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 15px;
+            padding: 16px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: white;
+            box-shadow: 
+                0 10px 30px rgba(102, 126, 234, 0.4),
+                0 0 0 0 rgba(255, 255, 255, 0.7);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+            animation: buttonGradient 3s ease infinite;
+        }
+        
+        @keyframes buttonGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .btn-login:hover::before {
+            left: 100%;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 
+                0 15px 40px rgba(102, 126, 234, 0.6),
+                0 0 0 4px rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-login:active {
+            transform: translateY(-2px) scale(1.01);
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 35px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .register-link a {
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+        
+        .register-link a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+        
+        .register-link a:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        
+        .register-link a:hover {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        
+        .alert {
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .login-logo i {
+            font-size: 4.5rem;
+            background: linear-gradient(135deg, #fff 0%, #ffd93d 50%, #ff6b9d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 4px 15px rgba(255, 255, 255, 0.5));
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+        
+        /* 装饰性元素 */
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent);
+            z-index: 0;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+        }
+        
+        .circle-1 {
+            width: 250px;
+            height: 250px;
+            top: -120px;
+            right: -120px;
+            animation: float1 8s ease-in-out infinite;
+        }
+        
+        .circle-2 {
+            width: 180px;
+            height: 180px;
+            bottom: -90px;
+            left: -90px;
+            animation: float2 10s ease-in-out infinite;
+        }
+        
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, 20px) scale(1.1); }
+        }
+        
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, -20px) scale(1.15); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 飘落花瓣背景 -->
+    <div class="petal-bg" id="petalBg"></div>
+    
+    <!-- 装饰圆圈 -->
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+    
+    <div class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-tree"></i>
+        </div>
+        <div class="login-header">
+            <h1 class="login-title">🌸 欢迎回来 🌸</h1>
+            <p class="login-subtitle">登录您的账户继续使用乡村问答平台</p>
+        </div>
+        
+        <!-- 如果有错误消息，可以在这里显示 -->
+        <!-- <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>用户名或密码错误
+        </div> -->
+
+		<form method="post" action="/polls/login/">
+			{% csrf_token %}
+
+			<div class="mb-3">
+				<label for="name" class="form-label">
+					<i class="fas fa-phone me-1"></i>手机号码
+				</label>
+				<div class="input-group">
+					<span class="input-icon">
+						<i class="fas fa-mobile-alt"></i>
+					</span>
+					<input type="text" class="form-control" id="name" name="name" placeholder="请输入您的手机号" required="">
+        </div>
+			</div>
+
+			<div class="mb-3">
+				<label for="password" class="form-label">
+					<i class="fas fa-key me-1"></i>登录密码
+				</label>
+				<div class="input-group">
+					<span class="input-icon">
+						<i class="fas fa-lock"></i>
+					</span>
+					<input type="password" class="form-control" id="password" name="password" placeholder="请输入您的密码" required="">
+        </div>
+			</div>
+
+			<button type="submit" class="btn btn-login">
+				<i class="fas fa-sign-in-alt me-2"></i>村民登录
+			</button>
+		</form>
+        
+        <div class="register-link">
+            还没有账户？<a href="/polls/register">立即注册</a>
+        </div>
+    </div>
+
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 飘落花瓣动画脚本 -->
+    <script>
+        function createPetals() {
+            const container = document.getElementById('petalBg');
+            if (!container) return;
+            
+            const petalCount = 25; // 增加花瓣数量
+            
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'floating-petal';
+                
+                // 随机位置和大小
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.width = (Math.random() * 15 + 10) + 'px';
+                petal.style.height = petal.style.width;
+                
+                // 优化：减少初始延迟，让花瓣更快出现
+                // 前10个花瓣立即或很快开始，其余有较小延迟
+                if (i < 10) {
+                    petal.style.animationDelay = (Math.random() * 3) + 's'; // 0-3秒
+                } else {
+                    petal.style.animationDelay = (Math.random() * 8) + 's'; // 0-8秒
+                }
+                petal.style.animationDuration = (Math.random() * 6 + 8) + 's'; // 8-14秒
+                
+                container.appendChild(petal);
+            }
+        }
+        
+        // 使用DOMContentLoaded事件，DOM就绪立即创建，不等图片加载
+        document.addEventListener('DOMContentLoaded', createPetals);
+    </script>
+</body>
+</html>
